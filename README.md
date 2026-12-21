@@ -73,7 +73,7 @@ Not built: a camera-streaming client (device metadata for cameras is read, strea
 
 ## Install
 
-**Requires Python 3.10 or newer** (`requires-python = ">=3.10"` in `pyproject.toml`). This matters more than it sounds: on Python 3.9, `pip install total-connect-client` **succeeds with no warning** but silently resolves to `2024.4` — a release over two years old, built on the deprecated SOAP/`zeep` transport this library replaced in `2025.5`. There is no runtime check that stops this. If a fresh install imports `zeep` or otherwise looks nothing like the docs on this page, you're on an unsupported interpreter; upgrade Python and reinstall.
+**Requires Python 3.11 or newer** (`requires-python = ">=3.11"` in `pyproject.toml`). This matters more than it sounds: on Python 3.9, `pip install total-connect-client` **succeeds with no warning** but silently resolves to `2024.4` — a release over two years old, built on the deprecated SOAP/`zeep` transport this library replaced in `2025.5`. There is no runtime check that stops this. If a fresh install imports `zeep` or otherwise looks nothing like the docs on this page, you're on an unsupported interpreter; upgrade Python and reinstall.
 
 ### From PyPI (primary path)
 

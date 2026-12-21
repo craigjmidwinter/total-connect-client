@@ -3,8 +3,8 @@
 ## Runtime and package surface
 
 - This is the `total_connect_client` Python package published to PyPI as
-  `total-connect-client`. It requires Python 3.10 or newer; CI covers 3.10
-  through 3.14.
+  `total-connect-client`. It requires Python 3.11 or newer; CI covers 3.11
+  through 3.15.
 - `TotalConnectClient` authenticates during construction and normally talks to
   the Total Connect 2 REST service. Resideo publishes an
   [incomplete generated reference](https://rs.alarmnet.com/TC2API.TCResource/),
@@ -36,7 +36,7 @@ The committed CI contract is tox, configured in `pyproject.toml` and invoked
 by `.github/workflows/python-package.yml`:
 
 ```bash
-tox -e py310,py311,py312,py313,py314
+tox -e py311,py312,py313,py314,py315
 tox -e lint
 tox -e type
 tox -e coverage

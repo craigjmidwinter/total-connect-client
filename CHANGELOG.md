@@ -37,6 +37,15 @@ semantic versioning.
   92%; `location.py`, which holds arm/disarm/panel status, went from 53% to
   92%.
 - Python 3.14 in the CI matrix and the package classifiers.
+- Python 3.15 in the CI matrix and the package classifiers.
+- `requests` as an explicit direct dependency. It was already imported
+  directly in `client.py` but only arrived transitively through
+  `requests-oauthlib`.
+
+### Changed
+- **Breaking:** raised the minimum supported Python to 3.11. Python 3.10
+  reached end of life on 2026-10-01 and is dropped from
+  `requires-python`, the CI matrix, and the package classifiers.
 
 ### Fixed
 - **The usage example in `docs/DEVELOPER.md` now runs.** It had three
