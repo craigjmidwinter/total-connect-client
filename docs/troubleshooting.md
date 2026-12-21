@@ -61,7 +61,7 @@ does not need to be the machine hosting your Home Assistant instance.
 
 ### 1. Check your Python version first
 
-This library requires **Python 3.10 or later**. Below that, `pip` does not
+This library requires **Python 3.11 or later**. Below that, `pip` does not
 error or warn you — it silently installs the newest release still compatible
 with your interpreter, which can be years old and built on a completely
 different (and no longer maintained) transport layer. On a real Python 3.9.6
@@ -71,7 +71,7 @@ uses the old deprecated SOAP client (`zeep`) instead of the REST/OAuth client
 this and all recent versions use. If something in this guide doesn't match
 what you're seeing (different error shapes, different exceptions, no
 `test.log` file), the first thing to check is `pip show total-connect-client`
-for the installed `Version:` line, and confirm `python3 --version` is 3.10+.
+for the installed `Version:` line, and confirm `python3 --version` is 3.11+.
 
 ### 2. Create a virtual environment, then install
 
