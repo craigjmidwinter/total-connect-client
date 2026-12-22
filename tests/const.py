@@ -1470,6 +1470,69 @@ REST_RESULT_VALIDATE_USER_LOCATIONS = {"IsDuplicate": True}
 
 REST_RESULT_CLEAR_BYPASS = {"ResultCode": 0, "ResultData": "Success"}
 
+# sanitized from https://github.com/craigjmidwinter/total-connect-client/issues/213
+# note the snake_case field names, unlike almost every other response in this file
+REST_RESULT_GARAGE_DOORS = {
+    "Wifigaragedoors": {
+        "garageDoors": [
+            {
+                "id": "DOOR1",
+                "name": "Big Garage Door",
+                "state": "closed",
+                "state_time": 0,
+                "can_remote_close": "yes",
+                "gateway_id": "GATEWAY1",
+                "online": True,
+                "online_time": 0,
+                "battery_low": False,
+                "switchConfiguration": {
+                    "SwitchID": 101,
+                    "SwitchConfigState": 1,
+                    "IsWHEnabled": False,
+                },
+            },
+            {
+                "id": "DOOR2",
+                "name": "Small Garage Door",
+                "state": "open",
+                "state_time": 0,
+                "can_remote_close": "yes",
+                "gateway_id": "GATEWAY2",
+                "online": True,
+                "online_time": 0,
+                "battery_low": True,
+                "switchConfiguration": {
+                    "SwitchID": 102,
+                    "SwitchConfigState": 1,
+                    "IsWHEnabled": False,
+                },
+            },
+        ],
+        "gateways": [
+            {
+                "id": "GATEWAY1",
+                "name": "Hub",
+                "gdos": ["DOOR1"],
+                "lights": None,
+                "gates": None,
+                "online": True,
+                "online_time": 0,
+            },
+            {
+                "id": "GATEWAY2",
+                "name": "Small Garage Door",
+                "gdos": ["DOOR2"],
+                "lights": None,
+                "gates": None,
+                "online": True,
+                "online_time": 0,
+            },
+        ],
+    },
+    "ResultCode": 0,
+    "ResultData": "Success",
+}
+
 REST_RESULT_LOGOUT = {"ResultCode": 0, "ResultData": "Success"}
 
 

@@ -25,6 +25,10 @@ semantic versioning.
   answered.
 
 ### Added
+- myQ garage door **status** support (`TotalConnectLocation.garage_doors`,
+  `get_garage_doors()`, `TotalConnectGarageDoor`, `GarageDoorState`), for
+  accounts with myQ integrated through Total Connect. Status only — open/
+  close control is a separate follow-up. See #213.
 - `CONTRIBUTING.md`, this `CHANGELOG.md`, and `SECURITY.md`.
 - `docs/index.md`, `docs/api-reference.md` (the first full API reference this
   project has had — every public class, method, enum, and exception, with

@@ -188,6 +188,7 @@ never construct one yourself; you get instances from `client.locations`.
 | `partitions` | `dict[int, TotalConnectPartition]` | Keyed by partition ID. Empty until `get_partition_details()` runs. |
 | `zones` | `dict[int, TotalConnectZone]` | Keyed by zone ID. Empty until `get_zone_details()` or `get_panel_meta_data()` runs. |
 | `devices` | `dict[str, TotalConnectDevice]` | Keyed by device ID, populated at construction from the location's device list. |
+| `garage_doors` | `dict[str, TotalConnectGarageDoor]` | Keyed by garage door ID (a string, e.g. `"DOOR1"`). Empty until `get_garage_doors()` runs, and stays empty for accounts without myQ integrated. |
 | `usercode` | `str` | The usercode this location will use for arm/disarm/bypass calls when no per-call `usercode` argument is given. Set from the client's `usercodes` dict (see above) or defaulted to the `"-1"` sentinel. |
 | `auto_bypass_low_battery` | `bool` | Copied from the client's `auto_bypass_battery` constructor argument. |
 
@@ -198,13 +199,25 @@ never construct one yourself; you get instances from `client.locations`.
 | `get_panel_meta_data` | `() -> None` | Updates `arming_state`, `ac_loss`, `low_battery`, `cover_tampered`, `last_updated_timestamp_ticks`, `configuration_sequence_number`, and every partition's/zone's status, in place. | `PartialResponseError` if the response is missing `PanelStatus` or `ArmingState`; `TotalConnectError` if `ArmingState` has a value not in the `ArmingState` enum; any exception `raise_for_resultcode` can raise (see [Exceptions](#exceptions)). |
 | `get_zone_details` | `() -> None` | Populates `zones` with full per-zone metadata (battery, signal, serial number, etc.) beyond what `get_panel_meta_data` provides. | Catches `FeatureNotSupportedError` internally and only logs a warning — some accounts/hardware don't support this call, and that is not treated as fatal. Other `raise_for_resultcode` exceptions propagate. |
 | `get_partition_details` | `() -> None` | Populates `partitions`. | `PartialResponseError` if the response has no `Partitions` section; `TotalConnectError` (re-raised after logging) on any other `raise_for_resultcode` failure. |
+| `get_garage_doors` | `() -> None` | Populates `garage_doors` with myQ garage door status (state, online, battery, etc.), if the account appears to support it. | Catches `FeatureNotSupportedError` internally and only logs a warning, same as `get_zone_details`. |
 
 ```python
 location.get_partition_details()
 location.get_zone_details()
 location.get_panel_meta_data()
+location.get_garage_doors()
 print(location.arming_state, len(location.zones), len(location.partitions))
 ```
+
+`get_garage_doors()` only makes a network request if one of two signals
+suggests the account may have myQ integrated: the location's
+`WifiGaragedoorSupported` module flag, or an Automation device
+(`DeviceClassID == 3`) in `devices`. Neither signal is individually
+confirmed reliable across all accounts, so either one is enough to attempt
+discovery; when both are absent, the call is a no-op (no HTTP request,
+`garage_doors` stays empty). It's already included in the detail-loading
+sequence the constructor runs (see [`architecture.md`](architecture.md)), so
+most callers never need to call it directly.
 
 ### Arming and disarming
 
@@ -433,6 +446,60 @@ Convenience method: bypasses this zone via its parent location, but **only**
 if `self.can_be_bypassed` is truthy — otherwise it silently does nothing (no
 exception, no log line). Prefer `location.zone_bypass(zone.zoneid)` if you
 want a failure to bypass a non-bypassable zone to actually raise.
+
+---
+
+## `TotalConnectGarageDoor`
+
+`from total_connect_client.garage_door import TotalConnectGarageDoor` (or
+import `GarageDoorState` directly) — instances come from
+`location.garage_doors`, never construct one yourself. This covers myQ
+garage doors integrated through Total Connect (see issue #213); there is
+currently no control (open/close) support, only status.
+
+| Attribute | Type | Description |
+|---|---|---|
+| `door_id` | `str` | Garage door identifier, unique within its location. Not assumed numeric. |
+| `name` | `str \| None` | Door name as set in the myQ/Total Connect app. |
+| `state` | `GarageDoorState` | Current state (see below). |
+| `can_remote_close` | `bool` | Whether the door can be closed remotely. |
+| `gateway_id` | `str \| None` | Identifier of the myQ gateway/hub controlling this door. |
+| `online` | `bool \| None` | Whether the door's gateway is reporting online. |
+| `battery_low` | `bool \| None` | Whether the door's sensor battery is low. |
+| `switch_id` | `int \| None` | Internal switch identifier from the panel's automation config. Not currently used for anything — kept for a future control feature. |
+
+### `GarageDoorState` (`Enum`)
+
+```python
+from total_connect_client.garage_door import GarageDoorState
+```
+
+| Member | Value | Meaning |
+|---|---|---|
+| `CLOSED` | `"closed"` | Door is closed. |
+| `OPENING` | `"opening"` | Door is in the process of opening. |
+| `OPEN` | `"open"` | Door is open. |
+| `CLOSING` | `"closing"` | Door is in the process of closing. Expected by symmetry with `OPENING`, not yet confirmed against a real account. |
+| `UNKNOWN` | `"unknown"` | Fallback for any value not listed above. Unlike `ZoneType`, which passes unrecognized raw values through unchanged, an unrecognized garage door state collapses to this member — logged once per door, not fatal. |
+
+### Garage door predicates
+
+```python
+def is_open(self) -> bool      # state == GarageDoorState.OPEN
+def is_closed(self) -> bool    # state == GarageDoorState.CLOSED
+def is_opening(self) -> bool   # state == GarageDoorState.OPENING
+def is_closing(self) -> bool   # state == GarageDoorState.CLOSING
+```
+
+```python
+for door in location.garage_doors.values():
+    if door.is_open():
+        print(f"{door.name} is open")
+```
+
+**Unlike almost every other Total Connect response this library parses**
+(which use PascalCase keys like `ZoneID`), the `garageDoors` endpoint's
+fields are snake_case (`state`, `gateway_id`, `battery_low`).
 
 ---
 

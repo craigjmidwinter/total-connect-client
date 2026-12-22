@@ -52,10 +52,11 @@ total_connect_client.exceptions.AuthenticationError: ('AUTHENTICATION_FAILED', {
 - **Zone status** — normal, bypassed, faulted, trouble, tamper, communication failure, low battery, and triggered, as an `IntFlag`. Requires "Sensor Activities" enabled on your TotalConnect account for fault status specifically — see [Notes that bite people](#notes-that-bite-people) below. `tests/test_zone.py::test_proa7_zones`, `test_unknown_status`.
 - **Zone bypass** — single zone, all faulted zones, or clear all bypasses. `tests/test_location.py::test_zone_bypass_sends_zone_id_and_usercode`, `test_zone_bypass_all_only_bypasses_faulted_zones_that_allow_it`, `test_clear_bypass_sends_usercode_when_zones_are_bypassed`.
 - **Device and panel model lookup** — maps raw `DeviceClassID`/`PanelType`/`PanelVariant` values to real hardware model names, from [`docs/DEVICES.md`](docs/DEVICES.md)'s field-tested table. `tests/test_device.py`.
+- **myQ garage door status** — state (open/closed/opening/closing), online, and low-battery, for accounts with myQ integrated through Total Connect. Status only; open/close control isn't implemented yet. `tests/test_garage_door.py`, `tests/test_location.py::test_get_garage_doors_populates_doors_when_flag_is_set`.
 - **Automatic retry and reauthentication** — transient failures and expired sessions are retried and re-authenticated inside the library, without you writing that logic. Documented in [`docs/architecture.md#retry-and-reauthentication-model`](docs/architecture.md#retry-and-reauthentication-model); `tests/test_client.py::test_get_panel_meta_data_reauthenticates_after_invalid_session_then_succeeds`, `test_http_request_retries_on_retryable_result_code_then_succeeds`.
 - **An empirical result-code catalogue** — [`docs/RESULT_CODES.md`](docs/RESULT_CODES.md), built from real accounts because Resideo's generated API reference omits result-code semantics.
 
-Not built: a camera-streaming client (device metadata for cameras is read, streaming is not implemented), custom-arming profiles (`arm_custom()` and `get_custom_arm_settings()` exist as placeholders and unconditionally raise), and anything beyond the endpoints listed above — there is no general-purpose TotalConnect API wrapper here, only what arm/disarm/status/bypass/cameras/panic needs.
+Not built: a camera-streaming client (device metadata for cameras is read, streaming is not implemented), garage door control (status only, no open/close), custom-arming profiles (`arm_custom()` and `get_custom_arm_settings()` exist as placeholders and unconditionally raise), and anything beyond the endpoints listed above — there is no general-purpose TotalConnect API wrapper here, only what arm/disarm/status/bypass/cameras/panic needs.
 
 ## Who this is for
 
@@ -69,7 +70,7 @@ Not built: a camera-streaming client (device metadata for cameras is read, strea
 |---|---|
 | [Home Assistant `totalconnect` integration](https://www.home-assistant.io/integrations/totalconnect/) | You just want your alarm in Home Assistant and don't want to write Python — the integration already wraps this library for you. |
 | [Total Connect 2 web portal](https://totalconnect2.com) / the Total Connect mobile app | You want a supported, vendor-backed interface and have no need for programmatic access. |
-| Direct REST calls against TotalConnect's API, using this project's [`docs/`](docs/index.md) as a map | You need an endpoint this library doesn't wrap (its coverage is arm/disarm/status/bypass/zone-bypass/cameras/panic — see [`docs/api-reference.md`](docs/api-reference.md)), and you're willing to work from reverse-engineered field notes alongside an incomplete vendor reference. |
+| Direct REST calls against TotalConnect's API, using this project's [`docs/`](docs/index.md) as a map | You need an endpoint this library doesn't wrap (its coverage is arm/disarm/status/bypass/zone-bypass/cameras/panic/garage-door-status — see [`docs/api-reference.md`](docs/api-reference.md)), and you're willing to work from reverse-engineered field notes alongside an incomplete vendor reference. |
 
 ## Install
 

@@ -1,5 +1,6 @@
 """Tests TotalConnectLocation."""
 
+import copy
 from unittest.mock import Mock
 from urllib.parse import parse_qs
 
@@ -12,6 +13,7 @@ from const import (
     RESPONSE_DISARM_SUCCESS,
     RESPONSE_UNKNOWN,
     REST_RESULT_FULL_STATUS,
+    REST_RESULT_GARAGE_DOORS,
     REST_RESULT_PARTITIONS_CONFIG,
     REST_RESULT_PARTITIONS_ZONES,
     REST_RESULT_SECURITY_SYNCHRONIZE,
@@ -31,11 +33,35 @@ from total_connect_client.exceptions import (
     UsercodeInvalid,
     UsercodeUnavailable,
 )
+from total_connect_client.garage_door import GarageDoorState
 from total_connect_client.location import TotalConnectLocation
 from total_connect_client.zone import TotalConnectZone, ZoneStatus
 
 RESULT_LOCATION = REST_RESULT_SESSION_DETAILS["SessionDetailsResult"]["Locations"][0]
 result_num_zones = len(REST_RESULT_PARTITIONS_ZONES["ZoneStatus"]["Zones"])
+
+# RESULT_LOCATION has WifiGaragedoorSupported=0 and no DeviceClassID == 3 device --
+# i.e. neither garage door discovery signal. These two variants each add one signal.
+RESULT_LOCATION_GARAGE_FLAG = copy.deepcopy(RESULT_LOCATION)
+RESULT_LOCATION_GARAGE_FLAG["LocationModuleFlags"] = RESULT_LOCATION_GARAGE_FLAG[
+    "LocationModuleFlags"
+].replace("WifiGaragedoorSupported=0", "WifiGaragedoorSupported=1")
+
+RESULT_LOCATION_AUTOMATION_DEVICE = copy.deepcopy(RESULT_LOCATION)
+RESULT_LOCATION_AUTOMATION_DEVICE["DeviceList"].append(
+    {
+        "DeviceID": 3123456,
+        "DeviceName": "Automation",
+        "DeviceClassID": 3,
+        "DeviceSerialNumber": "3456789012AB",
+        "DeviceFlags": "",
+        "SecurityPanelTypeID": 0,
+        "DeviceSerialText": None,
+        "DeviceType": None,
+        "DeviceVariants": None,
+        "RestrictedPanel": 0,
+    }
+)
 
 
 def _sent_form(rm):
@@ -511,6 +537,90 @@ def test_get_zone_details_warns_and_leaves_zones_empty_when_none_found():
     client.http_request.return_value = {"ZoneStatus": {"Zones": None}}
     location.get_zone_details()
     assert len(location.zones) == 0
+
+
+def test_get_garage_doors_skips_request_when_neither_signal_present():
+    """No HTTP request is made when WifiGaragedoorSupported isn't '1' and there is
+    no DeviceClassID == 3 device -- client.http_request is never called."""
+    client = Mock()
+    location = TotalConnectLocation(RESULT_LOCATION, client)
+    location.get_garage_doors()
+    client.http_request.assert_not_called()
+    assert len(location.garage_doors) == 0
+
+
+def test_get_garage_doors_populates_doors_when_flag_is_set():
+    """get_garage_doors() populates garage_doors keyed by door id when the
+    WifiGaragedoorSupported module flag is '1'."""
+    client = Mock()
+    client.raise_for_resultcode.return_value = None
+    client.http_request.return_value = REST_RESULT_GARAGE_DOORS
+    location = TotalConnectLocation(RESULT_LOCATION_GARAGE_FLAG, client)
+
+    location.get_garage_doors()
+
+    assert len(location.garage_doors) == 2
+    door1 = location.garage_doors["DOOR1"]
+    assert door1.name == "Big Garage Door"
+    assert door1.state == GarageDoorState.CLOSED
+    assert door1.is_closed() is True
+    assert door1.online is True
+    assert door1.battery_low is False
+    assert door1.can_remote_close is True
+    assert door1.switch_id == 101
+
+    door2 = location.garage_doors["DOOR2"]
+    assert door2.state == GarageDoorState.OPEN
+    assert door2.is_open() is True
+    assert door2.battery_low is True
+
+
+def test_get_garage_doors_requests_when_automation_device_present():
+    """get_garage_doors() also makes the request when the module flag is absent but
+    an Automation (DeviceClassID == 3) device is present -- either signal is enough."""
+    client = Mock()
+    client.raise_for_resultcode.return_value = None
+    client.http_request.return_value = REST_RESULT_GARAGE_DOORS
+    location = TotalConnectLocation(RESULT_LOCATION_AUTOMATION_DEVICE, client)
+
+    location.get_garage_doors()
+
+    client.http_request.assert_called_once()
+    assert len(location.garage_doors) == 2
+
+
+def test_get_garage_doors_handles_empty_list_without_raising():
+    """An account with the discovery signal but zero actual garage doors leaves
+    garage_doors empty rather than raising, unlike the zones case."""
+    client = Mock()
+    client.raise_for_resultcode.return_value = None
+    client.http_request.return_value = {
+        "Wifigaragedoors": {"garageDoors": []},
+        "ResultCode": 0,
+        "ResultData": "Success",
+    }
+    location = TotalConnectLocation(RESULT_LOCATION_GARAGE_FLAG, client)
+
+    location.get_garage_doors()
+
+    assert len(location.garage_doors) == 0
+
+
+def test_get_garage_doors_unknown_state_logs_warning_and_parses_as_unknown(caplog):
+    """An unrecognized state value is logged and parsed as GarageDoorState.UNKNOWN
+    instead of raising, since this is reverse-engineered and not a vendor spec."""
+    client = Mock()
+    client.raise_for_resultcode.return_value = None
+    result = copy.deepcopy(REST_RESULT_GARAGE_DOORS)
+    result["Wifigaragedoors"]["garageDoors"][0]["state"] = "ajar"
+    client.http_request.return_value = result
+    location = TotalConnectLocation(RESULT_LOCATION_GARAGE_FLAG, client)
+
+    location.get_garage_doors()
+
+    door = location.garage_doors["DOOR1"]
+    assert door.state == GarageDoorState.UNKNOWN
+    assert "unknown garage door state ajar" in caplog.text
 
 
 def test_zone_status_reflects_bypassed_zone_from_panel_meta_data():

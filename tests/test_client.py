@@ -48,6 +48,25 @@ from total_connect_client.exceptions import (
     UsercodeInvalid,
     UsercodeUnavailable,
 )
+from total_connect_client.location import TotalConnectLocation
+
+
+def test_load_details_calls_get_garage_doors_for_each_location():
+    """load_details() fetches garage door status for every location, alongside
+    partitions/zones/panel meta data."""
+    client = create_http_client(PANEL_STATUS_DISARMED)
+    for location_id in client._location_details:
+        client._location_details[location_id] = False
+
+    with (
+        patch.object(TotalConnectLocation, "get_garage_doors") as mock_get_garage_doors,
+        patch.object(TotalConnectLocation, "get_partition_details"),
+        patch.object(TotalConnectLocation, "get_zone_details"),
+        patch.object(TotalConnectLocation, "get_panel_meta_data"),
+    ):
+        client.load_details()
+
+    mock_get_garage_doors.assert_called()
 
 
 def tests_logout():
