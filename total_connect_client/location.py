@@ -11,6 +11,7 @@ from .exceptions import (
     PartialResponseError,
     TotalConnectError,
 )
+from .garage_door import TotalConnectGarageDoor
 from .partition import TotalConnectPartition
 from .zone import TotalConnectZone, ZoneStatus
 
@@ -44,6 +45,7 @@ class TotalConnectLocation:
         self.partitions: dict[int, TotalConnectPartition] = {}
         self._partition_list: list[int] = []
         self.zones: dict[int, TotalConnectZone] = {}
+        self.garage_doors: dict[str, TotalConnectGarageDoor] = {}
         self.usercode: str = DEFAULT_USERCODE
         self.auto_bypass_low_battery: bool = False
         self._sync_job_id: str | None = None
@@ -85,7 +87,11 @@ class TotalConnectLocation:
         for zone in self.zones.values():
             zones += str(zone)
 
-        return data + devices + partitions + zones
+        garage_doors = f"GARAGE DOORS: {len(self.garage_doors)}\n\n"
+        for garage_door in self.garage_doors.values():
+            garage_doors += str(garage_door)
+
+        return data + devices + partitions + zones + garage_doors
 
     def get_panel_meta_data(self) -> None:
         """Get all meta data about the alarm panel."""
@@ -115,6 +121,31 @@ class TotalConnectLocation:
         except FeatureNotSupportedError:
             LOGGER.warning(
                 "getting Zone Details is a feature not supported by "
+                "your Total Connect account or hardware"
+            )
+
+    def get_garage_doors(self) -> None:
+        """Get garage door status, if the account may support myQ.
+
+        Neither available signal is confirmed reliable on its own, so
+        discovery is attempted if either is present: the location's
+        WifiGaragedoorSupported module flag, or an Automation
+        (DeviceClassID == 3) device.
+        """
+        has_automation_device = any(d.class_id == 3 for d in self.devices.values())
+        if self._module_flags.get("WifiGaragedoorSupported") != "1" and not has_automation_device:
+            return
+
+        result = self.parent.http_request(
+            endpoint=make_http_endpoint(f"api/v1/locations/{self.location_id}/garageDoors"),
+            method="GET",
+        )
+        try:
+            self.parent.raise_for_resultcode(result)
+            self._update_garage_doors(result)
+        except FeatureNotSupportedError:
+            LOGGER.warning(
+                "getting garage door status is a feature not supported by "
                 "your Total Connect account or hardware"
             )
 
@@ -440,6 +471,23 @@ class TotalConnectLocation:
 
             if zone.is_low_battery() and zone.can_be_bypassed and self.auto_bypass_low_battery:
                 self.zone_bypass(zone_id)
+
+    def _update_garage_doors(self, result: dict[str, Any]) -> None:
+        """Update garage door info from a garageDoors response.
+
+        An empty or missing list is not an error: unlike zones, which always
+        exist on an armed panel, garage doors legitimately don't exist for
+        most accounts even when discovery is attempted.
+        """
+        doors = (result.get("Wifigaragedoors") or {}).get("garageDoors") or []
+
+        for doordata in doors:
+            door_id = doordata["id"]
+            door = self.garage_doors.get(door_id)
+            if door:
+                door._update(doordata)
+            else:
+                self.garage_doors[door_id] = TotalConnectGarageDoor(doordata)
 
     def sync_panel(self) -> None:
         """Syncronize the panel with the TotalConnect server."""
