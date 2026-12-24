@@ -28,6 +28,8 @@ from .const import (
     AUTH_TOKEN_ENDPOINT,
     HTTP_API_LOGOUT,
     HTTP_API_SESSION_DETAILS_ENDPOINT,
+    PROJECT_URL,
+    STATUS_URL,
     USER_AGENT,
     ArmType,
     _ResultCode,
@@ -350,7 +352,10 @@ class TotalConnectClient:
             response = self._raw_http_session.get(AUTH_CONFIG_ENDPOINT, timeout=self.TIMEOUT)
             if not response.ok:
                 raise ServiceUnavailable(
-                    f"Service configuration is not available at {AUTH_CONFIG_ENDPOINT}"
+                    f"TotalConnect service configuration file is not available "
+                    f"at {AUTH_CONFIG_ENDPOINT}."
+                    f"Could not start authentication. Check {STATUS_URL} for outages. "
+                    f"If the problem persists please file an issue at {PROJECT_URL}"
                 )
             try:
                 return cast(dict[str, Any], response.json())
