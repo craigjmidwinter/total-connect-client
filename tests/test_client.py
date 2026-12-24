@@ -1,5 +1,6 @@
 """Test TotalConnectClient."""
 
+from importlib.metadata import PackageNotFoundError, version
 from unittest.mock import patch
 
 import requests
@@ -34,6 +35,7 @@ from total_connect_client.const import (
     HTTP_API_LOGOUT,
     HTTP_API_SESSION_DETAILS_ENDPOINT,
     _ResultCode,
+    _user_agent,
     make_http_endpoint,
 )
 from total_connect_client.exceptions import (
@@ -417,6 +419,31 @@ def test_every_request_carries_the_timeout():
 
     assert timeouts, "no requests were made"
     assert timeouts == [TotalConnectClient.TIMEOUT] * len(timeouts)
+
+
+def test_every_request_carries_the_user_agent():
+    """The configuration, token and API requests all identify this package."""
+    with requests_mock.Mocker() as rm:
+        rm.get(AUTH_CONFIG_ENDPOINT, json=HTTP_RESPONSE_CONFIG)
+        rm.post(AUTH_TOKEN_ENDPOINT, json=HTTP_RESPONSE_TOKEN)
+        rm.get(
+            HTTP_API_SESSION_DETAILS_ENDPOINT,
+            json=REST_RESULT_SESSION_DETAILS,
+        )
+        TotalConnectClient(
+            "username", "password", usercodes={LOCATION_ID: "1234"}, auto_bypass_battery=False
+        )
+        user_agents = [r.headers["User-Agent"] for r in rm.request_history]
+
+    assert user_agents, "no requests were made"
+    expected = f"total-connect-client/{version('total-connect-client')}"
+    assert user_agents == [expected] * len(user_agents)
+
+
+def test_user_agent_without_installed_package():
+    """Running from an uninstalled source tree omits the version."""
+    with patch("total_connect_client.const.version", side_effect=PackageNotFoundError):
+        assert _user_agent() == "total-connect-client"
 
 
 def test_explicit_timeout_is_not_overridden():
