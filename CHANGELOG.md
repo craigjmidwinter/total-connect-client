@@ -47,6 +47,8 @@ semantic versioning.
   `requests-oauthlib`.
 
 ### Changed
+- Every request now sends `User-Agent: total-connect-client/<version>` instead
+  of the `requests` default.
 - **Breaking:** raised the minimum supported Python to 3.11. Python 3.10
   reached end of life on 2026-10-01 and is dropped from
   `requires-python`, the CI matrix, and the package classifiers.

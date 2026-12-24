@@ -2,6 +2,7 @@
 
 import urllib.parse
 from enum import Enum
+from importlib.metadata import PackageNotFoundError, version
 from typing import Any, Final
 
 from .exceptions import BadResultCodeError
@@ -202,6 +203,17 @@ class _ResultCode(Enum):
 PROJECT_URL: Final[str] = "https://github.com/craigjmidwinter/total-connect-client"
 
 STATUS_URL: Final[str] = "https://status.resideo.com/"
+
+
+def _user_agent() -> str:
+    """Return the User-Agent, without a version if the package is not installed."""
+    try:
+        return f"total-connect-client/{version('total-connect-client')}"
+    except PackageNotFoundError:
+        return "total-connect-client"
+
+
+USER_AGENT: Final[str] = _user_agent()
 
 AUTH_CONFIG_ENDPOINT: Final[str] = "https://totalconnect2.com/application.config.json"
 AUTH_TOKEN_ENDPOINT: Final[str] = "https://rs.alarmnet.com/TC2API.Auth/token"

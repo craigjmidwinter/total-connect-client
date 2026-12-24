@@ -28,6 +28,7 @@ from .const import (
     AUTH_TOKEN_ENDPOINT,
     HTTP_API_LOGOUT,
     HTTP_API_SESSION_DETAILS_ENDPOINT,
+    USER_AGENT,
     ArmType,
     _ResultCode,
 )
@@ -111,6 +112,7 @@ class TotalConnectClient:
         self._key_pem: str = ""
 
         self._raw_http_session = requests.Session()
+        self._raw_http_session.headers["User-Agent"] = USER_AGENT
         self._raw_http_session.mount(
             "https://",
             requests.adapters.HTTPAdapter(
@@ -388,6 +390,7 @@ class TotalConnectClient:
             token_updater=token_updater,
             timeout=self.TIMEOUT,
         )
+        self._oauth_session.headers["User-Agent"] = USER_AGENT
         try:
             self._oauth_session.fetch_token(
                 token_url=AUTH_TOKEN_ENDPOINT,
