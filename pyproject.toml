@@ -93,7 +93,7 @@ warn_unused_configs = true
 disallow_untyped_defs = true
 
 [tool.tox]
-env_list = ["py{311,312,313,314,315}", "type", "lint", "coverage"]
+env_list = ["py311", "py312", "py313", "py314" ,"py315", "type", "lint", "coverage"]
 
 [tool.tox.env_run_base]
 description = "Run tests under {base_python}"
