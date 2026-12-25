@@ -11,8 +11,12 @@
 		"ghcr.io/devcontainers/features/github-cli:1": {}
 	},
   "remoteEnv": {
-    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}"
-  }
+    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}",
+    // Put the project virtualenv first so pytest, mypy, etc. work without "uv run"
+    "PATH": "${containerWorkspaceFolder}/.venv/bin:${containerEnv:PATH}",
+    // The uv cache and the workspace are on different filesystems, so hardlinks fail
+    "UV_LINK_MODE": "copy"
+  },
 
 	// Features to add to the dev container. More info: https://containers.dev/features.
 	// "features": {},
@@ -20,7 +24,8 @@
 	// Use 'forwardPorts' to make a list of ports inside the container available locally.
 	// "forwardPorts": [],
 
-	"postCreateCommand": "pip install .",
+	// Install uv, then create .venv with the package (editable) and the "dev" dependency group
+	"postCreateCommand": "pipx install uv && uv sync --group dev",
 
   "customizations": {
     "vscode": {
@@ -35,6 +40,7 @@
       ],
       // Please keep this file in sync with settings in home-assistant/.vscode/settings.default.json
       "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
         "python.experiments.optOutFrom": ["pythonTestAdapter"],
         "pylint.importStrategy": "fromEnvironment",
         "editor.formatOnPaste": false,
