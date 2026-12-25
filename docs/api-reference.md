@@ -215,9 +215,9 @@ suggests the account may have myQ integrated: the location's
 (`DeviceClassID == 3`) in `devices`. Neither signal is individually
 confirmed reliable across all accounts, so either one is enough to attempt
 discovery; when both are absent, the call is a no-op (no HTTP request,
-`garage_doors` stays empty). It's already included in the detail-loading
-sequence the constructor runs (see [`architecture.md`](architecture.md)), so
-most callers never need to call it directly.
+`garage_doors` stays empty). Neither the constructor nor `load_details()`
+calls it, so call it yourself to populate `garage_doors`, and again whenever
+you want fresh status.
 
 ### Arming and disarming
 

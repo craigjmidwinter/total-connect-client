@@ -40,13 +40,13 @@ Constructing a `TotalConnectClient` runs this sequence synchronously, before
       → builds self._locations: dict[int, TotalConnectLocation]
  5. per location (if load_details=True, the default):
       get_partition_details() + get_zone_details() + get_panel_meta_data()
-      + get_garage_doors()
 ```
 
-`get_garage_doors()` is a no-op (no HTTP request) unless the location's
-`WifiGaragedoorSupported` module flag or an Automation
-(`DeviceClassID == 3`) device suggests the account may have myQ integrated,
-so step 5 costs nothing extra for most accounts.
+Garage doors are not part of this sequence, so they don't slow construction.
+Call `location.get_garage_doors()` when you need them. It is a no-op (no HTTP
+request) unless the location's `WifiGaragedoorSupported` module flag or an
+Automation (`DeviceClassID == 3`) device suggests the account may have myQ
+integrated.
 
 Two things about this that surprise people coming from typical REST APIs:
 
