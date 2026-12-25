@@ -3,8 +3,8 @@
 ## Runtime and package surface
 
 - This is the `total_connect_client` Python package published to PyPI as
-  `total-connect-client`. It requires Python 3.11 or newer; CI covers 3.11
-  through 3.15.
+  `total-connect-client`. `requires-python` and the tox
+  `env_list` in `pyproject.toml` define the supported and tested Pythons.
 - `TotalConnectClient` authenticates during construction and normally talks to
   the Total Connect 2 REST service. Resideo publishes an
   [incomplete generated reference](https://rs.alarmnet.com/TC2API.TCResource/),
@@ -36,7 +36,7 @@ The committed CI contract is tox, configured in `pyproject.toml` and invoked
 by `.github/workflows/python-package.yml`:
 
 ```bash
-tox -e py311,py312,py313,py314,py315
+tox              # everything in env_list
 tox -e lint
 tox -e type
 tox -e coverage
@@ -87,8 +87,12 @@ do not add it unless the project's dependency-resolution policy changes.
   workflow builds an sdist and wheel with `python -m build`, then publishes
   them to PyPI through trusted publishing.
 - The package version lives in `pyproject.toml` and uses the project's
-  CalVer-like scheme. Keep it, `CHANGELOG.md`, release naming, and user-facing
-  version claims aligned.
+  CalVer-like scheme. Keep it, `CHANGELOG.md`, and release naming aligned.
+- `pyproject.toml` is the source of truth for dependencies, their versions, and
+  supported Pythons. Do not repeat them in Markdown, and do not record the
+  current release, test counts, or coverage figures there either. Exceptions:
+  `README.md` states the minimum Python version, and `CHANGELOG.md` records
+  changes.
 - Do not alter public API or behavior in a documentation/tooling-only change.
   Call out any intentional breaking change for Home Assistant consumers.
 - Keep user-facing API documentation synchronized with implementation,

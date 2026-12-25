@@ -119,5 +119,5 @@ mind if you're maintaining this library or integrating deeply with it:
   `UsercodeInvalid`/`UsercodeUnavailable` instead of failing clearly at
   construction time. A future release may instead raise at construction time
   when the `usercodes` dict doesn't cover a location. This has not happened
-  yet as of `2026.7`; if you're relying on the silent fallback, treat that as
+  yet; if you're relying on the silent fallback, treat that as
   fragile.

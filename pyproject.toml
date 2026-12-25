@@ -30,6 +30,7 @@ classifiers = [
 ]
 keywords = ["alarm", "TotalConnect"]
 dependencies = [
+    "oauthlib>=3.0.0",
     "pycryptodome>=3.23.0",
     "requests>=2.32.0",
     "requests-oauthlib>=2.0.0"
@@ -38,6 +39,9 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/craigjmidwinter/total-connect-client"
 "Bug Tracker" = "https://github.com/craigjmidwinter/total-connect-client/issues"
+
+[tool.setuptools.package-data]
+total_connect_client = ["py.typed"]
 
 [dependency-groups]
 test = ["pytest>=9.2.0", "pytest-sugar>=1.1.1", "requests_mock>=1.12.1", "pyjwt>=2.15.1"]
@@ -56,7 +60,7 @@ dev = [
 branch = true
 source = ["total_connect_client"]
 omit = [
-    "total_connect_client/live*.py",
+    "total_connect_client/live/*",
     "tests/*"
 ]
 
