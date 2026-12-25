@@ -45,6 +45,10 @@ semantic versioning.
 - `requests` as an explicit direct dependency. It was already imported
   directly in `client.py` but only arrived transitively through
   `requests-oauthlib`.
+- `oauthlib` as an explicit direct dependency, for the same reason.
+- A `py.typed` marker, so type checkers now use this package's inline type
+  annotations. Downstream projects, including Home Assistant, may see new type
+  errors that were previously hidden.
 
 ### Changed
 - Every request now sends `User-Agent: total-connect-client/<version>` instead

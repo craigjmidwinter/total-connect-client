@@ -30,8 +30,7 @@ This has two consequences that shape everything else in this document:
 
 ## Setup
 
-Verified on a clean checkout, macOS, CPython 3.14.2. Any currently-supported
-Python from 3.10 up should work (see `requires-python` in `pyproject.toml`).
+Any Python version allowed by `requires-python` in `pyproject.toml` should work.
 
 ```bash
 uv venv && uv pip install -e . --group dev
@@ -67,7 +66,7 @@ looking for an extra that does not exist.
 | `uv run --group lint ruff check total_connect_client tests` | Linting: pyflakes, pycodestyle, import sort, bugbear, comprehensions, pyupgrade (see `[tool.ruff.lint]` in `pyproject.toml` for the exact rule set). |
 | `uv run --group lint ruff format --check total_connect_client tests` | Formatting check only — run without `--check` to have `ruff` reformat in place. |
 | `uv run --group type mypy -p total_connect_client` | Type checking with `mypy --strict` over the library package (not `tests/`). |
-| `uv run --group coverage coverage run -m pytest && uv run --group coverage coverage report` | Test run instrumented for coverage, then a summary. Current total is around 71%; `total_connect_client/live/*.py` is intentionally excluded (see below). |
+| `uv run --group coverage coverage run -m pytest && uv run --group coverage coverage report` | Test run instrumented for coverage, then a summary. `total_connect_client/live/*.py` is intentionally excluded (see below). |
 
 If you don't have `uv`, the same commands work by activating the venv above
 and dropping the `uv run --group <name>` prefix (e.g. `pytest -q`, `ruff
@@ -83,9 +82,10 @@ CI does **not** run the `uv` commands above directly — it drives
 
 ```bash
 pip install tox
-tox -e py312          # run the test suite on a specific interpreter (py310/py311/py312/py313)
-tox -e lint            # ruff check + ruff format --check
-tox -e type             # mypy --strict
+tox                      # everything in env_list in pyproject.toml
+tox -e py312             # the test suite on one interpreter
+tox -e lint              # ruff check + ruff format --check
+tox -e type              # mypy --strict
 tox -e coverage          # coverage run + report
 ```
 

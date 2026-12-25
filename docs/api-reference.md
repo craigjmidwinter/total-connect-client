@@ -1,7 +1,7 @@
 # API reference
 
 **Mode:** Reference. Every signature below is copied from the source
-(`total_connect_client/*.py`) as of release `2026.7`; if you're reading this
+(`total_connect_client/*.py`); if you're reading this
 against a different version, check the signature in the installed package —
 this is a library whose entire value is its API surface, so accuracy here
 matters more than prose. Where the code's actual behavior is surprising, that
