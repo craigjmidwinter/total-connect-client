@@ -48,6 +48,7 @@ TC: Final[TotalConnectClient] = TotalConnectClient(USERNAME, PASSWORD)
 last_state: dict[tuple[int, str], GarageDoorState] = {}
 
 for location_id, location in TC.locations.items():
+    location.get_garage_doors()
     if not location.garage_doors:
         print(f"Location {location_id} ({location.location_name}): no garage doors found")
         continue

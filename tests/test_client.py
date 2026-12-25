@@ -53,22 +53,25 @@ from total_connect_client.exceptions import (
 from total_connect_client.location import TotalConnectLocation
 
 
-def test_load_details_calls_get_garage_doors_for_each_location():
-    """load_details() fetches garage door status for every location, alongside
-    partitions/zones/panel meta data."""
+def test_load_details_does_not_fetch_garage_doors():
+    """load_details() fetches partitions/zones/panel meta data for every location,
+    but leaves garage doors to the caller so they don't slow client startup."""
     client = create_http_client(PANEL_STATUS_DISARMED)
     for location_id in client._location_details:
         client._location_details[location_id] = False
 
     with (
         patch.object(TotalConnectLocation, "get_garage_doors") as mock_get_garage_doors,
-        patch.object(TotalConnectLocation, "get_partition_details"),
-        patch.object(TotalConnectLocation, "get_zone_details"),
-        patch.object(TotalConnectLocation, "get_panel_meta_data"),
+        patch.object(TotalConnectLocation, "get_partition_details") as mock_get_partition_details,
+        patch.object(TotalConnectLocation, "get_zone_details") as mock_get_zone_details,
+        patch.object(TotalConnectLocation, "get_panel_meta_data") as mock_get_panel_meta_data,
     ):
         client.load_details()
 
-    mock_get_garage_doors.assert_called()
+    assert mock_get_partition_details.call_count == len(client.locations)
+    assert mock_get_zone_details.call_count == len(client.locations)
+    assert mock_get_panel_meta_data.call_count == len(client.locations)
+    mock_get_garage_doors.assert_not_called()
 
 
 def tests_logout():
