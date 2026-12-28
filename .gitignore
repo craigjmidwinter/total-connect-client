@@ -4,7 +4,7 @@ pyenv/
 
 test.log
 
-# tox 
+# tox
 .tox/
 build/
 dist/
@@ -24,3 +24,6 @@ total_connect_client.egg-info/
 # CI resolves fresh through tox, so a committed lock would be a second
 # source of truth that nothing verifies.
 uv.lock
+
+.claude/settings.local.json
+

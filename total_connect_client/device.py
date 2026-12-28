@@ -20,6 +20,7 @@ MODEL_LOOKUP = {
     (1, 10, 1): ["Lyric", "LCP500-L"],
     (1, 12, 1): ["ProA7", "Plus"],
     (1, 15, 1): ["Vista", "LTEM-PV/PIV"],
+    (6, 0, 0): ["ProA7", "Built-in Camera"],
     (7, 0, 0): ["Skybell", "HD"],
     (303, 0, 0): ["Chamerlain", "MyQ"],
 }
